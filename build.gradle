@@ -1,0 +1,77 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'java'
+}
+
+base {
+    archivesName = project.archives_base_name
+    version = project.mod_version
+    group = project.maven_group
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/borsik.accesswidener")
+}
+
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.fabricmc.net/" }
+    flatDir {
+        dirs "libs"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Local libs/ dependencies
+    modImplementation files("libs/borsik-script-api-2.1.0.jar")
+    modImplementation files("libs/luaj-jse-3.0.1.jar")
+    modImplementation files("libs/onnxruntime-1.27.0.jar")
+    modImplementation files("libs/tdlight-api-4.0.564.jar")
+
+    // JAR-in-JAR (META-INF/jars/nether-pathfinder-1.6.jar)
+    modImplementation files("libs/nether-pathfinder-1.6.jar")
+    include files("libs/nether-pathfinder-1.6.jar")
+
+    // Optional compile-only integrations
+    compileOnly files("libs/ViaFabricPlus-5.0.1.jar")
+    compileOnly files("libs/voicechat-fabric-2.6.23+26.2.jar")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand(
+            "version": project.version
+        )
+    }
+}
+
+tasks.named("jar", Jar) {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+    from("libs/nether-pathfinder-1.6.jar") {
+        into "META-INF/jars"
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+}

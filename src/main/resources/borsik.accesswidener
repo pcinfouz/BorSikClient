@@ -1,0 +1,6 @@
+accessWidener v2 named
+
+# Borsik Client v1.0 access wideners (26.2)
+# Kerakli vanilla klass/maydonlarni kerak bo'lganda shu yerga qo'shing:
+# accessible class net/minecraft/client/gui/screen/Screen
+# mutable field net/minecraft/client/MinecraftClient fpsDebugString Ljava/lang/String;

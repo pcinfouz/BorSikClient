@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "borsik",
+  "version": "${version}",
+  "name": "Borsik Client",
+  "description": "Borsik Client v1.0 for Fabric 26.2 with .cfg/.music managers, ClickGUI, HUD, and fallback server profiles.",
+  "authors": [
+    "Borsik Team"
+  ],
+  "contact": {
+    "sources": "https://github.com/pcinfouz/borsik-client"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.borsik.client.BorsikClient"
+    ]
+  },
+  "accessWidener": "borsik.accesswidener",
+  "jars": [
+    {
+      "file": "META-INF/jars/nether-pathfinder-1.6.jar"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
