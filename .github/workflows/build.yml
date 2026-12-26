@@ -1,0 +1,66 @@
+name: Build Borsik Client
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: false
+
+      - name: Verify libs and wrapper
+        run: |
+          ls -la
+          ls -la libs || true
+          chmod +x gradlew || true
+
+      - name: Build client JAR
+        run: |
+          if [ -f ./gradlew ]; then
+            ./gradlew build --stacktrace --info
+          else
+            gradle build --stacktrace --info
+          fi
+
+      - name: Verify META-INF/jars in output JAR
+        run: |
+          for jar in build/libs/*.jar; do
+            case "$jar" in
+              *-sources.jar|*-dev.jar|*-shadow.jar) continue ;;
+            esac
+            echo "Checking: $jar"
+            unzip -l "$jar" | grep -E "fabric\.mod\.json|META-INF/jars/" || true
+          done
+
+      - name: Upload built JARs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: borsik-client-26.2-artifacts
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: warn
